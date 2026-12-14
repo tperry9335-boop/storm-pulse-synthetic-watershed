@@ -21,7 +21,7 @@ The project connects precipitation, observed discharge, effective precipitation,
 
 The study basin is the watershed delineated upstream of the South Fork Eel River gage near Leggett, California.
 
-The precipitation and discharge data were prepared in RStudio. The synthetic stream network and Strahler stream-order data were prepared in ArcGIS Pro.
+Precipitation and discharge data were prepared in RStudio. The synthetic stream network and Strahler stream-order data were prepared in ArcGIS Pro.
 
 # Selected storm event
 
@@ -29,9 +29,88 @@ The selected event covers:
 
 ```text
 December 19–25, 2025 UTC
+```
 
-## Archive
+# Effective precipitation
 
-The project archive is available through Zenodo:
+Effective precipitation was calculated using one basin-wide runoff coefficient:
+
+```text
+0.30
+```
+
+The calculation was:
+
+```text
+effective precipitation = runoff coefficient × precipitation
+```
+
+This coefficient is a documented modeling assumption, not an observed measurement.
+
+# Synthetic stream network
+
+The synthetic network contains 11,278 reaches with Strahler orders ranging from 1 through 7.
+
+Reach lengths were calculated from the projected network geometry in meters. The gage is connected to the downstream network, and the outlet reach is reach 625.
+
+# Pulse travel-time model
+
+The model uses:
+
+```text
+alpha = 0.001 hours per meter
+```
+
+Reach travel time was calculated as:
+
+```text
+reach travel time = alpha × reach length
+```
+
+This is an effective travel-time assumption. It is not a measurement of physical water velocity.
+
+The longest cumulative network travel time was approximately 74.96 hours.
+
+# Three-panel animation
+
+The animation contains three synchronized panels:
+
+1. the synthetic network with the lagged pulse;
+2. the observed discharge hydrograph;
+3. hourly precipitation bars.
+
+Gray lines show the synthetic network. Blue lines show reaches with an active lagged pulse.
+
+![Storm pulse animation](figures/storm_pulse_animation.gif)
+
+# Results
+
+The modeled pulse is based on effective precipitation and reach-level cumulative travel times. The discharge panel shows the observed discharge hydrograph at the gage.
+
+Observed discharge and modeled pulse values are treated as different quantities. The pulse model does not claim to calculate absolute discharge for every reach.
+
+# Assumptions and limitations
+
+This first version does not include:
+
+- physical water velocity;
+- Manning-based channel calculations;
+- flood depth;
+- two-dimensional inundation;
+- subbasin rainfall inputs;
+- sophisticated infiltration;
+- multiple storms;
+- return-interval analysis;
+- modeled absolute discharge for every reach.
+
+# Reproducibility
+
+The analysis was conducted using RStudio and ArcGIS Pro.
+
+The GitHub repository contains the code, processed data, figures, animation, and HTML report.
+
+# Archive and DOI
+
+The permanent project archive is available through Zenodo:
 
 [https://doi.org/10.5281/zenodo.25214872](https://doi.org/10.5281/zenodo.25214872)
