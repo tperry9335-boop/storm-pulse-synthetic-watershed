@@ -64,7 +64,11 @@ watershed_project/
 
 ## Limitations
 
-
-
-https://doi.org/10.5281/zenodo.25214872
 This first version does not include physical velocity calculations, flood depth, two-dimensional inundation, subbasin rainfall inputs, sophisticated infiltration, or modeled absolute discharge for every reach.
+
+
+## Archive
+
+The project archive is available through Zenodo:
+
+[https://doi.org/10.5281/zenodo.25214872](https://doi.org/10.5281/zenodo.25214872)
