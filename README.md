@@ -1,55 +1,80 @@
 # Storm Pulse Through a Synthetic Watershed
 
-## Project overview
+A reproducible graduate hydrology GIS project modeling the movement of one storm pulse through the watershed upstream of USGS gage 11475800.
 
-This project models the movement of a storm pulse through a synthetic watershed using precipitation, observed discharge, effective precipitation, and a DEM-derived stream network.
+## Author
+
+Taylor Perry
 
 ## Study area
 
-The study area is the watershed upstream of USGS gage 11475800, South Fork Eel River near Leggett, California.
+South Fork Eel River near Leggett, California
 
-## Selected event
+USGS gage: 11475800
 
-The selected storm window is:
+## Project question
+
+How can a precipitation pulse be represented as effective precipitation and routed through a DEM-derived synthetic stream network using a simple length-based travel-time model?
+
+## Selected storm event
 
 ```text
 December 19–25, 2025 UTC
+```
+
+## Key results
+
+| Metric | Result |
+|---|---:|
+| Synthetic stream reaches | 11,278 |
+| Strahler order range | 1–7 |
+| Basin-wide runoff coefficient | 0.30 |
+| Effective travel-time coefficient | 0.001 hr/m |
+| Longest modeled travel time | 74.96 hr |
+| Maximum effective precipitation | 3.43 mm |
+| Maximum effective precipitation time | 2025-12-19 18:00 UTC |
 
 ## Methods
 
+Precipitation and discharge data were prepared in RStudio.
+
 Precipitation was converted from inches to millimeters. Discharge was converted from cubic feet per second to cubic meters per second.
 
-Effective precipitation was calculated using a basin-wide runoff coefficient of:
+Effective precipitation was calculated as:
 
 ```text
-0.30
+effective precipitation = runoff coefficient × precipitation
 ```
 
-The synthetic network was prepared in ArcGIS Pro and classified using Strahler stream order.
+A basin-wide runoff coefficient of `0.30` was used as a documented modeling assumption.
 
-Pulse travel time was modeled using:
+The synthetic stream network was prepared in ArcGIS Pro. Reaches were classified using Strahler stream order, and reach length was calculated from projected network geometry in meters.
+
+Pulse travel time was calculated as:
 
 ```text
-travel time = 0.001 hours per meter × reach length
+reach travel time = 0.001 hours per meter × reach length
 ```
 
-This is an effective travel-time assumption, not a measurement of physical water velocity.
+This is an effective travel-time model, not a measurement of physical water velocity.
 
 ## Animation
 
 The three-panel animation includes:
 
-1. the synthetic network and lagged pulse;
-2. the observed discharge hydrograph;
+1. synthetic stream network and lagged pulse;
+2. observed discharge hydrograph;
 3. hourly precipitation bars.
 
-The final animation is located at:
+Gray lines represent the synthetic network. Blue lines represent active lagged pulse reaches. Line width represents Strahler stream order.
 
-```text
-figures/storm_pulse_animation.gif
-```
+[View the storm pulse animation](figures/storm_pulse_animation.gif)
 
-## Project structure
+## Report
+
+[View the complete Quarto HTML report](index.html)
+
+## Repository structure
 
 ```text
 watershed_project/
@@ -57,18 +82,60 @@ watershed_project/
 ├─ figures/
 ├─ outputs/
 ├─ R/
+├─ .gitignore
+├─ README.md
 ├─ index.qmd
-├─ index.html
-└─ README.md
+└─ index.html
 ```
 
-## Limitations
+## Data and outputs
 
-This first version does not include physical velocity calculations, flood depth, two-dimensional inundation, subbasin rainfall inputs, sophisticated infiltration, or modeled absolute discharge for every reach.
+The repository includes processed event data, effective-precipitation results, the synthetic network GeoPackage, pulse-routing summaries, figures, and the final animation.
 
+Large intermediate files and animation frames are excluded from the GitHub repository when appropriate.
 
-## Archive
+## Reproducibility
 
-The project archive is available through Zenodo:
+Open the RStudio project from the repository root before running the scripts.
 
+The analysis uses relative project paths. The main software and tools are:
+
+- R
+- RStudio
+- ArcGIS Pro
+- Quarto
+- `readr`
+- `dplyr`
+- `lubridate`
+- `ggplot2`
+- `sf`
+- `igraph`
+- `patchwork`
+- `gifski`
+
+## Assumptions and limitations
+
+This first version does not include:
+
+- physical water velocity;
+- Manning-based channel calculations;
+- flood depth;
+- two-dimensional inundation;
+- subbasin-specific rainfall;
+- sophisticated infiltration;
+- multiple storms;
+- return-interval analysis;
+- modeled absolute discharge for every reach.
+
+The observed discharge hydrograph and modeled network pulse are different quantities. The animation shows lagged relative effective precipitation rather than calibrated reach-scale discharge.
+
+## Archive and project links
+
+- [GitHub repository](https://github.com/tperry9335-boop/storm-pulse-synthetic-watershed)
+- [GitHub Pages report](https://tperry9335-boop.github.io/storm-pulse-synthetic-watershed/)
+- [Zenodo archive and DOI](https://doi.org/10.5281/zenodo.25214872)
+
+## Citation
+
+Perry, Taylor. *Storm Pulse Through a Synthetic Watershed*. Zenodo.  
 [https://doi.org/10.5281/zenodo.25214872](https://doi.org/10.5281/zenodo.25214872)
