@@ -15,7 +15,7 @@ execute:
 
 This project analyzes one precipitation event in the South Fork Eel River watershed near Leggett, California, using data from USGS gage 11475800.
 
-The project connects precipitation, observed discharge, effective precipitation, a DEM-derived synthetic stream network, and a simple length-based pulse travel-time model.
+The project connects precipitation, observed discharge, effective precipitation, a DEM-derived synthetic stream network, Strahler stream order, and a simple length-based pulse travel-time model.
 
 # Study area and data
 
@@ -45,13 +45,29 @@ The calculation was:
 effective precipitation = runoff coefficient × precipitation
 ```
 
-This coefficient is a documented modeling assumption, not an observed measurement.
+The coefficient is treated as a modeling assumption, not an observed measurement.
 
 # Synthetic stream network
 
-The synthetic network contains 11,278 reaches with Strahler orders ranging from 1 through 7.
+The synthetic network contains:
 
-Reach lengths were calculated from the projected network geometry in meters. The gage is connected to the downstream network, and the outlet reach is reach 625.
+```text
+11,278 reaches
+```
+
+Strahler stream orders range from:
+
+```text
+1 through 7
+```
+
+Reach lengths were calculated from projected network geometry in meters.
+
+The network is connected to the gage outlet at reach:
+
+```text
+625
+```
 
 # Pulse travel-time model
 
@@ -67,9 +83,13 @@ Reach travel time was calculated as:
 reach travel time = alpha × reach length
 ```
 
-This is an effective travel-time assumption. It is not a measurement of physical water velocity.
+The longest cumulative network travel time was approximately:
 
-The longest cumulative network travel time was approximately 74.96 hours.
+```text
+74.96 hours
+```
+
+This is an effective travel-time assumption. It is not a measurement of physical water velocity.
 
 # Three-panel animation
 
@@ -79,15 +99,29 @@ The animation contains three synchronized panels:
 2. the observed discharge hydrograph;
 3. hourly precipitation bars.
 
-Gray lines show the synthetic network. Blue lines show reaches with an active lagged pulse.
+The network is shown in gray. Active pulse reaches are shown in blue. Strahler order is shown through line width.
 
 ![Storm pulse animation](figures/storm_pulse_animation.gif)
 
+# Static pulse map
+
+![Static pulse map](figures/pulse_test_peak.png)
+
 # Results
 
-The modeled pulse is based on effective precipitation and reach-level cumulative travel times. The discharge panel shows the observed discharge hydrograph at the gage.
+The maximum hourly effective precipitation in the selected event was:
 
-Observed discharge and modeled pulse values are treated as different quantities. The pulse model does not claim to calculate absolute discharge for every reach.
+```text
+3.43 mm
+```
+
+It occurred at:
+
+```text
+2025-12-19 18:00 UTC
+```
+
+The observed discharge hydrograph represents measured discharge at the gage. The network pulse represents lagged relative effective precipitation. These are different quantities and are not treated as the same measurement.
 
 # Assumptions and limitations
 
@@ -103,14 +137,21 @@ This first version does not include:
 - return-interval analysis;
 - modeled absolute discharge for every reach.
 
+The project uses one basin-wide runoff coefficient and one watershed-level effective travel-time coefficient.
+
 # Reproducibility
 
 The analysis was conducted using RStudio and ArcGIS Pro.
 
-The GitHub repository contains the code, processed data, figures, animation, and HTML report.
+The GitHub repository contains the project code, processed event data, synthetic network, figures, animation, and Quarto HTML report.
 
 # Archive and DOI
 
 The permanent project archive is available through Zenodo:
 
 [https://doi.org/10.5281/zenodo.25214872](https://doi.org/10.5281/zenodo.25214872)
+
+# Project links
+
+- [GitHub repository](https://github.com/tperry9335-boop/storm-pulse-synthetic-watershed)
+- [Zenodo archive](https://doi.org/10.5281/zenodo.25214872)
