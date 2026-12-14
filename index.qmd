@@ -1,0 +1,37 @@
+---
+title: "Storm Pulse Through a Synthetic Watershed"
+author: "Taylor Perry"
+format:
+  html:
+    toc: true
+    code-fold: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# Project overview
+
+This project analyzes one precipitation event in the South Fork Eel River watershed near Leggett, California, using data from USGS gage 11475800.
+
+The project connects precipitation, observed discharge, effective precipitation, a DEM-derived synthetic stream network, and a simple length-based pulse travel-time model.
+
+# Study area and data
+
+The study basin is the watershed delineated upstream of the South Fork Eel River gage near Leggett, California.
+
+The precipitation and discharge data were prepared in RStudio. The synthetic stream network and Strahler stream-order data were prepared in ArcGIS Pro.
+
+# Selected storm event
+
+The selected event covers:
+
+```text
+December 19–25, 2025 UTC
+
+## Archive
+
+The project archive is available through Zenodo:
+
+[https://doi.org/10.5281/zenodo.25214872](https://doi.org/10.5281/zenodo.25214872)
