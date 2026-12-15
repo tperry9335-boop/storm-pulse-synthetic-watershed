@@ -1,157 +1,27 @@
 ---
 title: "Storm Pulse Through a Synthetic Watershed"
 author: "Taylor Perry"
-format:
-  html:
-    toc: true
-    code-fold: true
-execute:
-  echo: true
-  warning: false
-  message: false
+format: html
+editor: visual
 ---
 
-# Project overview
+## Quarto
 
-This project analyzes one precipitation event in the South Fork Eel River watershed near Leggett, California, using data from USGS gage 11475800.
+Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
 
-The project connects precipitation, observed discharge, effective precipitation, a DEM-derived synthetic stream network, Strahler stream order, and a simple length-based pulse travel-time model.
+## Running Code
 
-# Study area and data
+When you click the **Render** button a document will be generated that includes both content and the output of embedded code. You can embed code like this:
 
-The study basin is the watershed delineated upstream of the South Fork Eel River gage near Leggett, California.
-
-Precipitation and discharge data were prepared in RStudio. The synthetic stream network and Strahler stream-order data were prepared in ArcGIS Pro.
-
-# Selected storm event
-
-The selected event covers:
-
-```text
-December 19–25, 2025 UTC
+```{r}
+1 + 1
 ```
 
-# Effective precipitation
+You can add options to executable code like this
 
-Effective precipitation was calculated using one basin-wide runoff coefficient:
-
-```text
-0.30
+```{r}
+#| echo: false
+2 * 2
 ```
 
-The calculation was:
-
-```text
-effective precipitation = runoff coefficient × precipitation
-```
-
-The coefficient is treated as a modeling assumption, not an observed measurement.
-
-# Synthetic stream network
-
-The synthetic network contains:
-
-```text
-11,278 reaches
-```
-
-Strahler stream orders range from:
-
-```text
-1 through 7
-```
-
-Reach lengths were calculated from projected network geometry in meters.
-
-The network is connected to the gage outlet at reach:
-
-```text
-625
-```
-
-# Pulse travel-time model
-
-The model uses:
-
-```text
-alpha = 0.001 hours per meter
-```
-
-Reach travel time was calculated as:
-
-```text
-reach travel time = alpha × reach length
-```
-
-The longest cumulative network travel time was approximately:
-
-```text
-74.96 hours
-```
-
-This is an effective travel-time assumption. It is not a measurement of physical water velocity.
-
-# Three-panel animation
-
-The animation contains three synchronized panels:
-
-1. the synthetic network with the lagged pulse;
-2. the observed discharge hydrograph;
-3. hourly precipitation bars.
-
-The network is shown in gray. Active pulse reaches are shown in blue. Strahler order is shown through line width.
-
-![Storm pulse animation](figures/storm_pulse_animation.gif)
-
-# Static pulse map
-
-![Static pulse map](figures/pulse_test_peak.png)
-
-# Results
-
-The maximum hourly effective precipitation in the selected event was:
-
-```text
-3.43 mm
-```
-
-It occurred at:
-
-```text
-2025-12-19 18:00 UTC
-```
-
-The observed discharge hydrograph represents measured discharge at the gage. The network pulse represents lagged relative effective precipitation. These are different quantities and are not treated as the same measurement.
-
-# Assumptions and limitations
-
-This first version does not include:
-
-- physical water velocity;
-- Manning-based channel calculations;
-- flood depth;
-- two-dimensional inundation;
-- subbasin rainfall inputs;
-- sophisticated infiltration;
-- multiple storms;
-- return-interval analysis;
-- modeled absolute discharge for every reach.
-
-The project uses one basin-wide runoff coefficient and one watershed-level effective travel-time coefficient.
-
-# Reproducibility
-
-The analysis was conducted using RStudio and ArcGIS Pro.
-
-The GitHub repository contains the project code, processed event data, synthetic network, figures, animation, and Quarto HTML report.
-
-# Archive and DOI
-
-The permanent project archive is available through Zenodo:
-
-[https://doi.org/10.5281/zenodo.25214872](https://doi.org/10.5281/zenodo.25214872)
-
-# Project links
-
-- [GitHub repository](https://github.com/tperry9335-boop/storm-pulse-synthetic-watershed)
-- [Zenodo archive](https://doi.org/10.5281/zenodo.25214872)
+The `echo: false` option disables the printing of code (only output is displayed).

@@ -27,6 +27,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -45,30 +80,10 @@ ul.task-list li input[type="checkbox"] {
 
 </head>
 
-<body class="quarto-light">
+<body class="fullcontent quarto-light">
 
 <div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
-<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-  <nav id="TOC" role="doc-toc" class="toc-active">
-    <h2 id="toc-title">Table of contents</h2>
-   
-  <ul>
-  <li><a href="#project-overview" id="toc-project-overview" class="nav-link active" data-scroll-target="#project-overview">Project overview</a></li>
-  <li><a href="#study-area-and-data" id="toc-study-area-and-data" class="nav-link" data-scroll-target="#study-area-and-data">Study area and data</a></li>
-  <li><a href="#selected-storm-event" id="toc-selected-storm-event" class="nav-link" data-scroll-target="#selected-storm-event">Selected storm event</a></li>
-  <li><a href="#effective-precipitation" id="toc-effective-precipitation" class="nav-link" data-scroll-target="#effective-precipitation">Effective precipitation</a></li>
-  <li><a href="#synthetic-stream-network" id="toc-synthetic-stream-network" class="nav-link" data-scroll-target="#synthetic-stream-network">Synthetic stream network</a></li>
-  <li><a href="#pulse-travel-time-model" id="toc-pulse-travel-time-model" class="nav-link" data-scroll-target="#pulse-travel-time-model">Pulse travel-time model</a></li>
-  <li><a href="#three-panel-animation" id="toc-three-panel-animation" class="nav-link" data-scroll-target="#three-panel-animation">Three-panel animation</a></li>
-  <li><a href="#static-pulse-map" id="toc-static-pulse-map" class="nav-link" data-scroll-target="#static-pulse-map">Static pulse map</a></li>
-  <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Results</a></li>
-  <li><a href="#assumptions-and-limitations" id="toc-assumptions-and-limitations" class="nav-link" data-scroll-target="#assumptions-and-limitations">Assumptions and limitations</a></li>
-  <li><a href="#reproducibility" id="toc-reproducibility" class="nav-link" data-scroll-target="#reproducibility">Reproducibility</a></li>
-  <li><a href="#archive-and-doi" id="toc-archive-and-doi" class="nav-link" data-scroll-target="#archive-and-doi">Archive and DOI</a></li>
-  <li><a href="#project-links" id="toc-project-links" class="nav-link" data-scroll-target="#project-links">Project links</a></li>
-  </ul>
-</nav>
-</div>
+
 <main class="content" id="quarto-document-content">
 
 <header id="title-block-header" class="quarto-title-block default">
@@ -96,114 +111,26 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<section id="project-overview" class="level1">
-<h1>Project overview</h1>
-<p>This project analyzes one precipitation event in the South Fork Eel River watershed near Leggett, California, using data from USGS gage 11475800.</p>
-<p>The project connects precipitation, observed discharge, effective precipitation, a DEM-derived synthetic stream network, Strahler stream order, and a simple length-based pulse travel-time model.</p>
+<section id="quarto" class="level2">
+<h2 class="anchored" data-anchor-id="quarto">Quarto</h2>
+<p>Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <a href="https://quarto.org" class="uri">https://quarto.org</a>.</p>
 </section>
-<section id="study-area-and-data" class="level1">
-<h1>Study area and data</h1>
-<p>The study basin is the watershed delineated upstream of the South Fork Eel River gage near Leggett, California.</p>
-<p>Precipitation and discharge data were prepared in RStudio. The synthetic stream network and Strahler stream-order data were prepared in ArcGIS Pro.</p>
-</section>
-<section id="selected-storm-event" class="level1">
-<h1>Selected storm event</h1>
-<p>The selected event covers:</p>
-<pre class="text"><code>December 19–25, 2025 UTC</code></pre>
-</section>
-<section id="effective-precipitation" class="level1">
-<h1>Effective precipitation</h1>
-<p>Effective precipitation was calculated using one basin-wide runoff coefficient:</p>
-<pre class="text"><code>0.30</code></pre>
-<p>The calculation was:</p>
-<pre class="text"><code>effective precipitation = runoff coefficient × precipitation</code></pre>
-<p>The coefficient is treated as a modeling assumption, not an observed measurement.</p>
-</section>
-<section id="synthetic-stream-network" class="level1">
-<h1>Synthetic stream network</h1>
-<p>The synthetic network contains:</p>
-<pre class="text"><code>11,278 reaches</code></pre>
-<p>Strahler stream orders range from:</p>
-<pre class="text"><code>1 through 7</code></pre>
-<p>Reach lengths were calculated from projected network geometry in meters.</p>
-<p>The network is connected to the gage outlet at reach:</p>
-<pre class="text"><code>625</code></pre>
-</section>
-<section id="pulse-travel-time-model" class="level1">
-<h1>Pulse travel-time model</h1>
-<p>The model uses:</p>
-<pre class="text"><code>alpha = 0.001 hours per meter</code></pre>
-<p>Reach travel time was calculated as:</p>
-<pre class="text"><code>reach travel time = alpha × reach length</code></pre>
-<p>The longest cumulative network travel time was approximately:</p>
-<pre class="text"><code>74.96 hours</code></pre>
-<p>This is an effective travel-time assumption. It is not a measurement of physical water velocity.</p>
-</section>
-<section id="three-panel-animation" class="level1">
-<h1>Three-panel animation</h1>
-<p>The animation contains three synchronized panels:</p>
-<ol type="1">
-<li>the synthetic network with the lagged pulse;</li>
-<li>the observed discharge hydrograph;</li>
-<li>hourly precipitation bars.</li>
-</ol>
-<p>The network is shown in gray. Active pulse reaches are shown in blue. Strahler order is shown through line width.</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="figures/storm_pulse_animation.gif" class="img-fluid figure-img"></p>
-<figcaption>Storm pulse animation</figcaption>
-</figure>
+<section id="running-code" class="level2">
+<h2 class="anchored" data-anchor-id="running-code">Running Code</h2>
+<p>When you click the <strong>Render</strong> button a document will be generated that includes both content and the output of embedded code. You can embed code like this:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span> <span class="sc">+</span> <span class="dv">1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 2</code></pre>
 </div>
-</section>
-<section id="static-pulse-map" class="level1">
-<h1>Static pulse map</h1>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="figures/pulse_test_peak.png" class="img-fluid figure-img"></p>
-<figcaption>Static pulse map</figcaption>
-</figure>
 </div>
-</section>
-<section id="results" class="level1">
-<h1>Results</h1>
-<p>The maximum hourly effective precipitation in the selected event was:</p>
-<pre class="text"><code>3.43 mm</code></pre>
-<p>It occurred at:</p>
-<pre class="text"><code>2025-12-19 18:00 UTC</code></pre>
-<p>The observed discharge hydrograph represents measured discharge at the gage. The network pulse represents lagged relative effective precipitation. These are different quantities and are not treated as the same measurement.</p>
-</section>
-<section id="assumptions-and-limitations" class="level1">
-<h1>Assumptions and limitations</h1>
-<p>This first version does not include:</p>
-<ul>
-<li>physical water velocity;</li>
-<li>Manning-based channel calculations;</li>
-<li>flood depth;</li>
-<li>two-dimensional inundation;</li>
-<li>subbasin rainfall inputs;</li>
-<li>sophisticated infiltration;</li>
-<li>multiple storms;</li>
-<li>return-interval analysis;</li>
-<li>modeled absolute discharge for every reach.</li>
-</ul>
-<p>The project uses one basin-wide runoff coefficient and one watershed-level effective travel-time coefficient.</p>
-</section>
-<section id="reproducibility" class="level1">
-<h1>Reproducibility</h1>
-<p>The analysis was conducted using RStudio and ArcGIS Pro.</p>
-<p>The GitHub repository contains the project code, processed event data, synthetic network, figures, animation, and Quarto HTML report.</p>
-</section>
-<section id="archive-and-doi" class="level1">
-<h1>Archive and DOI</h1>
-<p>The permanent project archive is available through Zenodo:</p>
-<p><a href="https://doi.org/10.5281/zenodo.25214872">https://doi.org/10.5281/zenodo.25214872</a></p>
-</section>
-<section id="project-links" class="level1">
-<h1>Project links</h1>
-<ul>
-<li><a href="https://github.com/tperry9335-boop/storm-pulse-synthetic-watershed">GitHub repository</a></li>
-<li><a href="https://doi.org/10.5281/zenodo.25214872">Zenodo archive</a></li>
-</ul>
+<p>You can add options to executable code like this</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 4</code></pre>
+</div>
+</div>
+<p>The <code>echo: false</code> option disables the printing of code (only output is displayed).</p>
 </section>
 
 </main>
