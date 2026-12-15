@@ -1,1 +1,23 @@
-
+{
+  "title": "Storm Pulse Through a Synthetic Watershed: South Fork Eel River",
+  "creators": [
+    {
+      "name": "Perry, Taylor"
+    }
+  ],
+  "description": "A reproducible GIS and hydrological analysis of the December 19–25, 2025 storm event in the watershed upstream of USGS gage 11475800 on the South Fork Eel River near Leggett, California. The project integrates precipitation, observed discharge, basin-wide effective precipitation, a DEM-derived synthetic stream network, Strahler stream order, length-based effective travel-time modeling, synchronized storm-pulse animation, and Quarto documentation. The routing model is illustrative and is not a calibrated hydraulic simulation.",
+  "upload_type": "software",
+  "access_right": "open",
+  "keywords": [
+    "GIS",
+    "Hydrology",
+    "South Fork Eel River",
+    "Storm Pulse Routing",
+    "Watershed Analysis",
+    "ArcGIS Pro",
+    "R",
+    "Quarto",
+    "Stream Network",
+    "Scientific Visualization"
+  ]
+}
