@@ -1,0 +1,202 @@
+---
+title: "Storm Pulse Through a Synthetic Watershed"
+author: "Taylor Perry"
+format:
+  html:
+    toc: true
+    code-fold: true
+    theme: cosmo
+---
+
+# Project overview
+
+This project models the movement of one storm pulse through a synthetic watershed using precipitation, observed discharge, effective precipitation, and a DEM-derived stream network.
+
+The analysis combines RStudio for hydrologic calculations and animation with ArcGIS Pro for preparation of the synthetic stream network.
+
+# Project question
+
+How can a simple length-based travel-time model illustrate the downstream propagation of a storm pulse through a DEM-derived stream network?
+
+The model is intended as a transparent visualization of pulse timing. It is not a calibrated hydraulic simulation.
+
+# Study area
+
+The study area is the watershed upstream of USGS gage 11475800, South Fork Eel River near Leggett, California.
+
+The project uses one gage-delineated basin. Subbasins are not modeled in this first version.
+
+# Data sources and units
+
+The project uses:
+
+- precipitation observations from the project precipitation CSV file;
+- observed discharge from the project discharge CSV file;
+- a DEM-derived synthetic stream network prepared in ArcGIS Pro.
+
+Precipitation was converted from inches to millimeters:
+
+``` text
+1 inch = 25.4 millimeters
+```
+
+Discharge was converted from cubic feet per second to cubic meters per second.
+
+All event times are reported in UTC.
+
+# Selected storm event
+
+The selected storm window is:
+
+``` text
+December 19–25, 2025 UTC
+```
+
+The event was selected because it contains a continuous, hydrologically meaningful precipitation and discharge response with an acceptable dry period separating it from nearby rainfall.
+
+The analysis uses this one event only.
+
+# Data preparation
+
+The precipitation observations were converted to millimeters and aggregated to hourly values. The discharge observations were converted to cubic meters per second and summarized by hourly mean discharge.
+
+The final event table contains:
+
+``` text
+time
+precip_mm
+discharge_m3s
+```
+
+The processed event table is available at:
+
+``` text
+data/event.csv
+```
+
+The event data were checked for missing values, duplicate timestamps, negative precipitation, and negative discharge values.
+
+# Effective precipitation
+
+Effective precipitation, also called rainfall excess, is the portion of precipitation treated as direct storm runoff in this simplified model.
+
+A single basin-wide runoff coefficient was used:
+
+``` text
+0.30
+```
+
+The calculation was:
+
+``` text
+effective precipitation = runoff coefficient × precipitation
+```
+
+The coefficient is a modeling assumption, not an observed measurement.
+
+The resulting table is available at:
+
+``` text
+data/event_with_effective_precipitation.csv
+```
+
+# Synthetic stream network
+
+The synthetic stream network was prepared in ArcGIS Pro using existing Fill-derived DEM products.
+
+The network contains:
+
+``` text
+11,278 reaches
+```
+
+Strahler stream orders range from:
+
+``` text
+1 through 7
+```
+
+Reach lengths were calculated from projected stream-network geometry in meters.
+
+The network uses the NAD 1983 / UTM Zone 10N projected coordinate system.
+
+The exported network is available at:
+
+``` text
+data/synthetic_network.gpkg
+```
+
+# Pulse travel-time model
+
+The pulse-routing model uses a watershed-level effective travel-time coefficient:
+
+``` text
+0.001 hours per meter
+```
+
+Reach travel time was calculated as:
+
+``` text
+reach travel time = 0.001 hours per meter × reach length
+```
+
+The longest cumulative modeled travel time was approximately:
+
+``` text
+74.96 hours
+```
+
+This is an effective travel-time assumption. It is not a measurement of physical water velocity.
+
+# Animation
+
+The animation contains three synchronized panels:
+
+1.  the synthetic network with the modeled lagged pulse;
+2.  the observed discharge hydrograph;
+3.  hourly precipitation bars.
+
+Gray reaches represent the muted synthetic network. The blue gradient represents modeled lagged effective precipitation. The yellow and black point identifies the discharge gage.
+
+![Storm pulse animation](figures/storm_pulse_animation.gif)
+
+# Limitations
+
+This first version does not include:
+
+- physical velocity calculations;
+- Manning-based channel calculations;
+- flood depth;
+- two-dimensional inundation;
+- subbasin rainfall inputs;
+- sophisticated infiltration;
+- multiple storms;
+- return-interval analysis;
+- modeled absolute discharge for every reach.
+
+The observed discharge hydrograph and modeled network pulse are different quantities and are not treated as the same measurement.
+
+# Reproducibility
+
+The analysis was conducted using RStudio and ArcGIS Pro.
+
+The repository contains:
+
+- R analysis code;
+- processed event tables;
+- the synthetic stream network;
+- static figures;
+- the storm pulse animation;
+- this Quarto report.
+
+The main R script is:
+
+``` text
+R/watershed_project.R
+```
+
+# Archive and project links
+
+[GitHub repository](https://github.com/tperry9335-boop/storm-pulse-synthetic-watershed)
+
+[Zenodo archive and DOI](https://doi.org/10.5281/zenodo.25214872)
