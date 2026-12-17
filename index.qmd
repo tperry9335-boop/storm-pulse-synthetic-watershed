@@ -1,0 +1,177 @@
+---
+title: "Storm Pulse Through a Synthetic Watershed"
+author: "Taylor Perry"
+format:
+  html:
+    toc: true
+    theme: cosmo
+---
+
+# Project overview
+
+This project models the movement of one storm pulse through a synthetic watershed using precipitation, observed discharge, effective precipitation, and a DEM-derived stream network.
+
+The project combines RStudio for hydrologic analysis and animation with ArcGIS Pro for preparation of the synthetic stream network.
+
+# Study area
+
+The study area is the watershed upstream of USGS gage 11475800 on the South Fork Eel River near Leggett, California.
+
+The project uses one gage-delineated basin. Subbasins are not modeled in this first version.
+
+# Selected storm event
+
+The selected event covers:
+
+```text
+December 19–25, 2025 UTC
+```
+
+This project analyzes one storm event only.
+
+# Data and methods
+
+Precipitation was converted from inches to millimeters:
+
+```text
+1 inch = 25.4 millimeters
+```
+
+Discharge was converted from cubic feet per second to cubic meters per second.
+
+All event timestamps are reported in UTC.
+
+The synthetic network was prepared in ArcGIS Pro using existing Fill-derived DEM products. The network contains:
+
+```text
+11,278 synthetic reaches
+```
+
+Strahler stream orders range from:
+
+```text
+1 through 7
+```
+
+Reach lengths were calculated from projected stream geometry in meters using the NAD 1983 / UTM Zone 10N coordinate system.
+
+# Effective precipitation
+
+Effective precipitation was calculated using one basin-wide runoff coefficient:
+
+```text
+runoff coefficient = 0.30
+```
+
+The calculation was:
+
+```text
+effective precipitation =
+runoff coefficient × precipitation
+```
+
+The coefficient is a modeling assumption, not an observed measurement.
+
+# Pulse travel-time model
+
+The model uses an effective travel-time coefficient:
+
+```text
+alpha = 0.001 hours per meter
+```
+
+Reach travel time was calculated as:
+
+```text
+reach travel time = alpha × reach length
+```
+
+The longest cumulative modeled travel time was approximately:
+
+```text
+74.96 hours
+```
+
+This is an effective travel-time assumption. It is not a measurement of physical water velocity.
+
+# Storm pulse animation
+
+The animation contains three synchronized panels:
+
+1. the synthetic network with the modeled lagged pulse;
+2. the observed discharge hydrograph at USGS gage 11475800; and
+3. hourly precipitation bars.
+
+Gray reaches represent the muted synthetic network. The blue gradient represents modeled lagged effective precipitation. The yellow and black point identifies the gage.
+
+![Storm pulse animation](figures/storm_pulse_animation.gif)
+
+# Key result
+
+The maximum hourly effective precipitation was:
+
+```text
+3.43 mm
+```
+
+It occurred at:
+
+```text
+2025-12-19 18:00 UTC
+```
+
+The observed discharge hydrograph represents measured flow at the gage. The network pulse represents modeled lagged effective precipitation. These are different quantities.
+
+# Limitations
+
+This first version does not include:
+
+- physical water-velocity calculations;
+- Manning-based channel calculations;
+- flood depth;
+- two-dimensional inundation;
+- subbasin rainfall inputs;
+- sophisticated infiltration;
+- multiple storms;
+- return-interval analysis; or
+- modeled absolute discharge for every reach.
+
+# Reproducibility
+
+The analysis was conducted using RStudio and ArcGIS Pro.
+
+The phase-based R scripts are stored in:
+
+```text
+R_Scripts/
+```
+
+The project contains:
+
+```text
+01_prepare_event_data.R
+02_effective_precipitation.R
+03_network_import_and_checks.R
+04_route_storm_pulse.R
+05_create_static_map.R
+06_create_animation.R
+07_save_final_outputs.R
+```
+
+GitHub Pages hosts the rendered HTML but does not run the R code. The Quarto report is rendered locally in RStudio and then uploaded to GitHub.
+
+# Project files
+
+[View the complete scientific Quarto report](SF_Eel_River_Storm_Pulse_Report.html)
+
+[View the storm pulse animation](figures/storm_pulse_animation.gif)
+
+[View the GitHub repository](https://github.com/tperry9335-boop/storm-pulse-synthetic-watershed)
+
+[View the Zenodo archive and DOI](https://doi.org/10.5281/zenodo.25214872)
+
+# Archive
+
+The project archive is available through Zenodo:
+
+[10.5281/zenodo.25214872](https://doi.org/10.5281/zenodo.25214872)
