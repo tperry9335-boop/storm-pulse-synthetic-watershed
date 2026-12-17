@@ -159,7 +159,7 @@ The effective precipitation and travel-time coefficients are simplified modeling
 
 [Complete Quarto report](Quarto_Report/South_Fork_Eel_River_Storm_Pulse_Report.html)
 
-[Storm pulse animation](figures/storm_pulse_animation.gif)
+[Storm pulse animation](Quarto_Report/SF_Eel_River_Storm_Pulse_Animation.gif)
 
 [GitHub repository](https://github.com/tperry9335-boop/storm-pulse-synthetic-watershed)
 
