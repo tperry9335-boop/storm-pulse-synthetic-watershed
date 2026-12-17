@@ -163,4 +163,4 @@ The effective precipitation and travel-time coefficients are simplified modeling
 
 [GitHub repository](https://github.com/tperry9335-boop/storm-pulse-synthetic-watershed)
 
-[Zenodo archive and DOI]([https://doi.org/10.5281/zenodo.25214872](https://doi.org/10.5281/zenodo.25311307))
+[Zenodo archive and DOI](https://zenodo.org/records/25311307)
