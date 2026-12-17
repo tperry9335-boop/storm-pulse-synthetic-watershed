@@ -115,7 +115,7 @@ The animation contains:
 2. the observed discharge hydrograph;
 3. hourly precipitation bars.
 
-[View storm pulse animation](figures/storm_pulse_animation.gif)
+[View storm pulse animation](Quarto_Report/SF_Eel_River_Storm_Pulse_Animation.gif)
 
 ## Repository structure
 
