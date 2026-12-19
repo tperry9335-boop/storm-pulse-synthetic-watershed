@@ -1,0 +1,722 @@
+---
+title: "Storm Pulse Routing in the South Fork Eel River Watershed"
+subtitle: "A Reproducible GIS and Hydrological Analysis of the December 2025 Storm Event"
+author: "Taylor Perry"
+date: "December 18, 2026"
+
+format:
+  html:
+    toc: true
+    number-sections: false
+    code-fold: true
+    theme: cosmo
+    fig-align: center
+    embed-resources: true
+
+bibliography: references.bib
+link-citations: true
+---
+
+<style>
+h1, h2, h3, h4 {
+  color: #000000;
+}
+</style>
+
+# Abstract
+
+This project investigates the propagation of a modeled storm pulse through the watershed upstream of USGS gage 11475800 on the South Fork Eel River near Leggett, California.
+
+The analysis combines precipitation observations, observed discharge, effective precipitation, a DEM-derived synthetic stream network, Strahler stream order, network connectivity, and a simple length-based travel-time model.
+
+The selected storm event covers December 19–25, 2025 UTC. The synthetic network contains 11,278 reaches with Strahler stream orders ranging from 1 through 7. Effective precipitation was calculated using one basin-wide runoff coefficient of 0.30. The effective travel-time model used a coefficient of 0.001 hours per meter. The longest cumulative modeled travel time was approximately 74.96 hours.
+
+The final animation synchronizes three components: the synthetic stream network with a lagged effective-precipitation pulse, the observed discharge hydrograph, and hourly precipitation.
+
+This model is an illustrative timing model rather than a calibrated hydraulic simulation. It does not estimate physical water velocity, flood depth, channel depth, or absolute discharge in every reach.
+
+# 1. Introduction
+
+Storm responses reflect the interaction of precipitation, watershed characteristics, stream-network structure, and discharge at a measurement location.
+
+A synthetic stream network provides a spatial framework for visualizing how a storm-related signal could move from upstream reaches toward a downstream gage.
+
+This project combines one precipitation event, observed discharge at a USGS streamgage, a DEM-derived synthetic stream network, and a transparent length-based travel-time model.
+
+The project deliberately separates observed measurements, calculated quantities, and modeling assumptions.
+
+Observed precipitation and observed discharge are measurements or processed observations. Effective precipitation is calculated from precipitation using a runoff coefficient. Pulse arrival time is calculated from network length and an effective travel-time coefficient.
+
+## 1.1 Project question
+
+How can a simple length-based travel-time model illustrate the downstream propagation of a storm pulse through a DEM-derived synthetic stream network?
+
+## 1.2 Project objectives
+
+The objectives are to:
+
+1. prepare precipitation and discharge data for one storm event;
+2. calculate hourly precipitation and hourly observed discharge;
+3. calculate effective precipitation using a simple basin-wide runoff coefficient;
+4. inspect the synthetic stream network and its connectivity;
+5. calculate cumulative effective travel time through the network;
+6. propagate a lagged effective-precipitation signal through the network;
+7. compare the modeled pulse with observed precipitation and observed discharge; and
+8. create a synchronized three-panel storm-pulse animation.
+
+# 2. Study Area
+
+The study area is the watershed upstream of USGS gage 11475800 on the South Fork Eel River near Leggett, California.
+
+The project uses one gage-delineated basin. Subbasin rainfall inputs are not used in this first version.
+
+The watershed boundary, gage point, and synthetic stream network were prepared using ArcGIS Pro. The network was exported for analysis in RStudio.
+
+# 3. Data and Software
+
+## 3.1 Data sources
+
+The project uses:
+
+- precipitation observations from the project precipitation CSV file;
+- observed discharge from the project discharge CSV file;
+- a DEM-derived synthetic stream network;
+- a watershed boundary;
+- a gage-point layer; and
+- network attributes containing reach IDs, node connectivity, stream order, and reach length.
+
+## 3.2 Software
+
+The analysis used:
+
+- ArcGIS Pro for watershed and stream-network preparation;
+- RStudio for data preparation, network analysis, plotting, and animation;
+- `sf` for spatial data;
+- `dplyr` and `readr` for data processing;
+- `lubridate` for date-time handling;
+- `igraph` for directed-network analysis;
+- `ggplot2` for graphics;
+- `patchwork` for combining panels; and
+- `gifski` for assembling animation frames.
+
+## 3.3 Units and time zone
+
+All event times are reported in UTC.
+
+Precipitation was converted from inches to millimeters:
+
+```text
+precipitation in millimeters =
+precipitation in inches × 25.4
+```
+
+Discharge was converted from cubic feet per second to cubic meters per second:
+
+```text
+discharge in cubic meters per second =
+discharge in cubic feet per second × 0.028316846592
+```
+
+The synthetic stream network uses the projected coordinate reference system NAD 1983 / UTM Zone 10N. Reach lengths are therefore represented in meters.
+
+# 4. Selected Storm Event
+
+The selected event covers:
+
+```text
+December 19–25, 2025 UTC
+```
+
+This window was selected because it contains a continuous and hydrologically meaningful precipitation and discharge response. The selected period also provides a defensible dry-period separation from nearby rainfall activity.
+
+Only this storm event is used in the final effective-precipitation calculation, network routing model, and animation.
+
+## 4.1 Event precipitation
+
+The hourly precipitation record contains the storm pulse used in the analysis. The largest hourly precipitation value in the selected event was:
+
+```text
+11.4 mm
+```
+
+It occurred at:
+
+```text
+2025-12-19 18:00 UTC
+```
+
+## 4.2 Full precipitation record
+
+The complete precipitation record was examined before selecting the final event window.
+
+![Full precipitation record](figures/full_precipitation_record.png)
+
+*Figure 1. Full precipitation record used to identify the selected storm period.*
+
+## 4.3 Selected event precipitation
+
+![Selected event precipitation](figures/selected_event_precipitation.png)
+
+*Figure 2. Hourly precipitation during the selected December 19–25, 2025 event.*
+
+## 4.4 Selected event discharge
+
+![Selected event discharge](figures/selected_event_discharge.png)
+
+*Figure 3. Observed discharge during the selected December 19–25, 2025 event.*
+
+# 5. Hydrologic Data Preparation
+
+## 5.1 Precipitation preparation
+
+The precipitation data were imported into RStudio and converted from inches to millimeters.
+
+The precipitation observations were grouped by hour. Three precipitation reports generally occurred within each hour. The final observation in each hourly group was retained as the hourly precipitation value.
+
+The resulting precipitation table contains:
+
+```text
+time
+precip_mm
+```
+
+## 5.2 Discharge preparation
+
+The discharge data were imported and converted from cubic feet per second to cubic meters per second.
+
+The discharge observations were grouped by hour. Four discharge reports generally occurred within each hour. The mean of the available discharge observations was used as the hourly discharge value.
+
+The resulting discharge table contains:
+
+```text
+time
+discharge_m3s
+```
+
+## 5.3 Data-quality checks
+
+The event data were checked for:
+
+- duplicated timestamps;
+- missing timestamps;
+- missing precipitation values;
+- missing discharge values;
+- negative precipitation values; and
+- negative discharge values.
+
+The final hourly event table contained no missing precipitation values, no missing discharge values, no negative precipitation values, and no negative discharge values.
+
+The cleaned event table is available in:
+
+```text
+data/event.csv
+```
+
+# 6. Effective Precipitation
+
+Effective precipitation, also called rainfall excess, is the part of precipitation treated as becoming direct storm runoff in this simplified model.
+
+The remaining precipitation is not described as destroyed or permanently lost. In a real basin, the remainder may infiltrate, be intercepted by vegetation, fill surface storage, evaporate, or move later as subsurface flow.
+
+Because this project uses one gage-delineated basin, one basin-wide runoff coefficient was used. Subbasin-specific coefficients were not used.
+
+## 6.1 Runoff coefficient
+
+The basin-wide runoff coefficient used in this project was:
+
+```text
+0.30
+```
+
+This coefficient is a documented modeling assumption based on a generalized watershed-cover and soil-condition category. It is not a directly measured event runoff ratio.
+
+## 6.2 Calculation
+
+The required calculation was:
+
+```text
+effective precipitation =
+runoff coefficient × precipitation
+```
+
+For example, if precipitation is 10 mm and the runoff coefficient is 0.30:
+
+```text
+effective precipitation =
+0.30 × 10 mm =
+3 mm
+```
+
+## 6.3 Effective-precipitation results
+
+The total precipitation depth for the selected event was:
+
+```text
+93.5 mm
+```
+
+The total effective-precipitation depth was:
+
+```text
+28.0 mm
+```
+
+The maximum hourly effective precipitation was:
+
+```text
+3.43 mm
+```
+
+It occurred at:
+
+```text
+2025-12-19 18:00 UTC
+```
+
+The resulting table is available in:
+
+```text
+data/event_with_effective_precipitation.csv
+```
+
+![Effective precipitation](figures/effective_precipitation.png)
+
+*Figure 4. Effective precipitation calculated with the basin-wide runoff coefficient.*
+
+## 6.4 Interpretation
+
+The total precipitation depth is the sum of all hourly precipitation during the event.
+
+The total effective-precipitation depth is the sum of the hourly precipitation values after applying the runoff coefficient.
+
+The maximum effective-precipitation value is the largest single hourly effective-precipitation value. It is not the total storm depth.
+
+# 7. Synthetic Stream Network
+
+The synthetic stream network was prepared in ArcGIS Pro using DEM-derived hydrologic products.
+
+The exported network contains:
+
+```text
+11,278 reaches
+```
+
+The network contains Strahler stream orders ranging from:
+
+```text
+1 through 7
+```
+
+The network attributes include:
+
+```text
+reach_id
+from_node
+to_node
+strahler_order
+length_m
+```
+
+The exported network is available in:
+
+```text
+data/synthetic_network.gpkg
+```
+
+## 7.1 Coordinate reference system
+
+The network uses:
+
+```text
+NAD 1983 / UTM Zone 10N
+```
+
+This is a projected coordinate reference system. Reach lengths are therefore measured in meters rather than geographic degrees.
+
+## 7.2 Reach length
+
+Reach lengths were calculated from the projected network geometry.
+
+The minimum reach length was approximately:
+
+```text
+1 m
+```
+
+The maximum reach length was approximately:
+
+```text
+2,059.76 m
+```
+
+## 7.3 Stream order
+
+Strahler order represents the relative branching order of the stream network.
+
+First-order reaches are the smallest headwater reaches. When two reaches of the same order join, the downstream order increases by one. When reaches of different orders join, the downstream order generally retains the higher order.
+
+In the final network, the highest Strahler order was 7.
+
+# 8. Network Connectivity
+
+The network was represented as a directed graph.
+
+The direction of the graph follows the flow-direction fields:
+
+```text
+from_node = upstream node
+to_node = downstream node
+```
+
+A headwater reach has no reach flowing into its upstream node. The model processes headwater reaches first and then proceeds downstream.
+
+The network was checked for directed cycles. The network was treated as a directed acyclic graph for the travel-time calculation.
+
+## 8.1 Headwater reaches
+
+Headwater reaches are reaches that begin at nodes not used as downstream nodes by another reach.
+
+These reaches are the starting points for cumulative travel-time calculations.
+
+## 8.2 Gage-associated reach
+
+The gage-associated outlet reach was:
+
+```text
+reach_id = 625
+```
+
+Its network attributes were:
+
+```text
+from_node = 646
+to_node = 661
+strahler_order = 7
+length_m = approximately 65.79 m
+```
+
+## 8.3 Network summary
+
+| Metric | Result |
+|---|---:|
+| Number of reaches | 11,278 |
+| Unique reach IDs | 11,278 |
+| Minimum Strahler order | 1 |
+| Maximum Strahler order | 7 |
+| Minimum reach length | 1 m |
+| Maximum reach length | 2,059.76 m |
+| Gage-associated reach | 625 |
+| Directed network | Yes |
+| Network cycles detected | No |
+
+# 9. Effective Travel-Time Model
+
+The pulse-routing model is an effective travel-time model. It is not a measurement of physical water velocity.
+
+The model illustrates relative timing through the network. It does not calculate hydraulic velocity, channel storage, flow depth, or absolute discharge at individual reaches.
+
+## 9.1 Travel-time coefficient
+
+The watershed-level effective travel-time coefficient was:
+
+```text
+alpha = 0.001 hours per meter
+```
+
+This coefficient is a modeling assumption used to translate reach length into an effective travel time.
+
+## 9.2 Reach travel time
+
+Travel time for each reach was calculated as:
+
+```text
+reach travel time =
+alpha × reach length
+```
+
+Using the selected coefficient:
+
+```text
+reach travel time =
+0.001 hours per meter × length in meters
+```
+
+## 9.3 Cumulative travel time
+
+For a headwater reach:
+
+```text
+cumulative travel time =
+its own travel time
+```
+
+For a downstream reach:
+
+```text
+cumulative travel time =
+maximum upstream cumulative travel time
++
+downstream reach travel time
+```
+
+When multiple reaches feed into a downstream reach, the model uses the slowest upstream path before adding the downstream reach travel time.
+
+## 9.4 Branching example
+
+If reaches A and B feed reach C, and reach C feeds reach D:
+
+```text
+A ──┐
+    ├── C ─── D
+B ──┘
+```
+
+Reach C waits for the slower of reaches A and B before adding its own travel time. Reach D then adds its own travel time after reach C.
+
+## 9.5 Longest modeled path
+
+The longest cumulative modeled travel time was approximately:
+
+```text
+74.96 hours
+```
+
+This is the longest modeled timing path in the synthetic network. It is not a measured travel time and should not be interpreted as a physical velocity estimate.
+
+# 10. Pulse Propagation Algorithm
+
+The effective-precipitation signal was propagated through the network using the following algorithm:
+
+1. Treat `from_node` as the upstream node.
+2. Treat `to_node` as the downstream node.
+3. Identify headwater reaches.
+4. Calculate each reach's travel time from its length.
+5. Process headwater reaches before downstream reaches.
+6. Calculate cumulative travel time for each reach.
+7. At display time `t`, calculate the earlier source time:
+
+```text
+source time =
+display time − cumulative travel time
+```
+
+8. Join the effective-precipitation value at the source time to each reach.
+9. Mark reaches with an active lagged signal.
+10. Keep reaches that have not received the pulse muted.
+
+The resulting reach-level table contains:
+
+```text
+time
+reach_id
+strahler_order
+cumulative_travel_time_hr
+source_time
+pulse_value
+pulse_state
+```
+
+The pulse state identifies whether the reach is:
+
+- `active`;
+- `inactive`;
+- `not_arrived`;
+- `post_event`; or
+- `no_source`.
+
+# 11. Static Pulse Map
+
+The static pulse map shows the network at one display time.
+
+Gray reaches represent the muted synthetic stream network. Blue reaches represent active lagged effective precipitation. The gage is shown separately.
+
+![Static pulse map](figures/pulse_test_2025-12-19_1800.png)
+
+*Figure 5. Static test map showing the modeled pulse state at one display time.*
+
+# 12. Three-Panel Animation
+
+The final animation uses one shared hourly time variable for all three panels.
+
+The left panel shows the synthetic stream network. Gray reaches are muted and blue reaches show the active lagged effective-precipitation signal.
+
+The upper-right panel shows the observed discharge hydrograph.
+
+The lower-right panel shows hourly precipitation bars.
+
+The moving vertical line in the hydrograph and precipitation panels identifies the same display time used for the network pulse.
+
+![Storm pulse animation](figures/storm_pulse_animation.gif)
+
+*Figure 6. Synchronized three-panel storm-pulse animation.*
+
+## 12.1 Panel 1: Network
+
+The network panel shows:
+
+- the complete synthetic stream network;
+- active lagged pulse reaches;
+- muted reaches that do not currently contain an active signal;
+- the gage location; and
+- the relative structure of the stream network.
+
+Line width represents Strahler stream order. The blue color represents modeled lagged effective precipitation.
+
+## 12.2 Panel 2: Observed discharge
+
+The discharge panel shows observed hourly discharge at the USGS gage.
+
+This is a measured or processed observation. It is not the same quantity as the modeled network pulse.
+
+## 12.3 Panel 3: Hourly precipitation
+
+The precipitation panel shows hourly precipitation during the selected event.
+
+The precipitation bars are the forcing data used to calculate effective precipitation.
+
+# 13. Results
+
+The primary results are summarized below.
+
+| Metric | Result |
+|---|---:|
+| Event period | December 19–25, 2025 UTC |
+| Total precipitation | 93.5 mm |
+| Runoff coefficient | 0.30 |
+| Total effective precipitation | 28.0 mm |
+| Maximum hourly effective precipitation | 3.43 mm |
+| Maximum effective-precipitation time | December 19, 2025 at 18:00 UTC |
+| Number of synthetic reaches | 11,278 |
+| Strahler-order range | 1–7 |
+| Gage-associated reach | 625 |
+| Travel-time coefficient | 0.001 hr/m |
+| Longest modeled cumulative travel time | 74.96 hr |
+
+The highest hourly precipitation occurred on December 19 at 18:00 UTC. The effective-precipitation value at that time was 3.43 mm after applying the runoff coefficient.
+
+The observed discharge hydrograph represents discharge at the gage. The network pulse represents lagged relative effective precipitation. These two quantities are displayed together for comparison but are not treated as equivalent measurements.
+
+# 14. Discussion
+
+The project demonstrates how a simple network-based timing model can connect watershed precipitation to a spatially distributed stream network.
+
+The model is useful because it makes the assumed routing process visible. A reach receives a lagged signal based on its position in the directed network and its cumulative effective travel time.
+
+The approach also makes the distinction between observations and assumptions clear. Precipitation and discharge are based on measured data. Effective precipitation depends on the selected runoff coefficient. Pulse timing depends on the selected travel-time coefficient and the network geometry.
+
+The animation provides a visual explanation of how a storm signal could appear to move through the network. It is therefore a communication and visualization tool rather than a calibrated forecasting model.
+
+# 15. Assumptions
+
+The project uses the following assumptions:
+
+1. One basin-wide runoff coefficient is adequate for the basic project.
+2. Precipitation is treated as spatially uniform across the gage-delineated basin.
+3. The synthetic network correctly represents the directional structure of the drainage network.
+4. Reach lengths are measured in meters from projected geometry.
+5. The selected travel-time coefficient is constant for all reaches.
+6. The pulse is represented as a lagged effective-precipitation signal.
+7. The modeled signal does not represent absolute reach-scale discharge.
+8. All event times are interpreted in UTC.
+
+# 16. Limitations
+
+This first version does not include:
+
+- physical water-velocity measurements;
+- Manning-based hydraulic calculations;
+- channel cross sections;
+- channel storage;
+- flood depth;
+- two-dimensional inundation;
+- spatially varying rainfall;
+- subbasin rainfall inputs;
+- soil-moisture accounting;
+- Green-Ampt infiltration;
+- SCS Curve Number calculations;
+- evapotranspiration;
+- modeled absolute discharge for every reach;
+- calibration against observed reach-scale travel times;
+- uncertainty analysis; or
+- return-interval analysis.
+
+The runoff coefficient and effective travel-time coefficient are assumptions. They should not be interpreted as independently measured basin properties.
+
+# 17. Reproducibility
+
+The analysis was completed using RStudio and ArcGIS Pro.
+
+The project repository contains:
+
+- the R analysis scripts;
+- processed event tables;
+- the synthetic stream network;
+- static figures;
+- the storm-pulse animation;
+- the Quarto source document;
+- the rendered HTML report; and
+- supporting metadata.
+
+Important output files include:
+
+```text
+data/event.csv
+data/event_with_effective_precipitation.csv
+data/synthetic_network.gpkg
+figures/full_precipitation_record.png
+figures/selected_event_precipitation.png
+figures/selected_event_discharge.png
+figures/effective_precipitation.png
+figures/storm_pulse_animation.gif
+```
+
+The analysis should be rerun from the project root so that the relative paths to `data/` and `figures/` work correctly.
+
+# 18. Credits and Data Attribution
+
+This project was completed for GEOG 576.
+
+The analysis uses precipitation and discharge observations, a DEM-derived stream network, and a watershed boundary prepared for the project.
+
+The project uses R and open-source R packages including `sf`, `dplyr`, `readr`, `lubridate`, `igraph`, `ggplot2`, `patchwork`, and `gifski`.
+
+The original R source code may be distributed under the license included in the project repository. The scientific report and original figures should retain author attribution. Third-party data remain subject to their original source terms.
+
+# 19. Conclusion
+
+This project developed a reproducible GIS and hydrological workflow for illustrating storm-pulse propagation through the watershed upstream of USGS gage 11475800 on the South Fork Eel River.
+
+The workflow prepared a December 19–25, 2025 storm event, calculated effective precipitation using a basin-wide runoff coefficient, characterized a 11,278-reach synthetic stream network, calculated cumulative effective travel times, and produced a synchronized three-panel animation.
+
+The final model is intentionally simple and transparent. It is designed to communicate relative pulse timing through a connected stream network rather than to provide a calibrated hydraulic simulation.
+
+# 20. Archive and Project Links
+
+GitHub repository:
+
+<https://github.com/tperry9335-boop/storm-pulse-synthetic-watershed>
+
+GitHub Pages report:
+
+<https://tperry9335-boop.github.io/storm-pulse-synthetic-watershed/>
+
+Zenodo archive and DOI:
+
+<https://doi.org/10.5281/zenodo.25214872>
+
+# References
+
+The project references are stored in `references.bib`.
+
+The principal sources include:
+
+- Dunne, T., and Leopold, L. B. (1978). *Water in Environmental Planning*. W. H. Freeman.
+- U.S. Geological Survey. National Water Information System and streamgage data for USGS gage 11475800.
+- U.S. Geological Survey. 3D Elevation Program and National Map elevation data.
+- Esri. ArcGIS Pro hydrology and stream-network documentation.
+- Pebesma, E. `sf`: Simple Features for R.
+- Csardi, G., and Nepusz, T. `igraph`: Network Analysis and Visualization.
+- Wickham, H., et al. `ggplot2`: Elegant Graphics for Data Analysis.
+- R Core Team. R: A Language and Environment for Statistical Computing.
+- Quarto documentation.
+---
