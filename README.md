@@ -157,7 +157,7 @@ The effective precipitation and travel-time coefficients are simplified modeling
 
 ## Project links
 
-[Complete Quarto report](Quarto_Report/SF_Eel_River_Storm_Pulse_Report.html)
+[Complete Quarto report](https://tperry9335-boop.github.io/storm-pulse-synthetic-watershed/Quarto_Report/Storm_pulse_routing_in_the_SF_Eel_River_Watershed.html)
 
 [Storm pulse animation](Quarto_Report/SF_Eel_River_Storm_Pulse_Animation.gif)
 
